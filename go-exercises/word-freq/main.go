@@ -1,11 +1,12 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"unicode"
-	"os"
 )
 
 type WordCount struct {
@@ -35,9 +36,9 @@ func countWords(text string) map[string]int {
 		return !unicode.IsLetter(ch)
 	})
 
-	counts:=make(map[string]int)
+	counts := make(map[string]int)
 
-	for _, word:= range words {
+	for _, word := range words {
 		counts[word]++
 	}
 
@@ -45,15 +46,19 @@ func countWords(text string) map[string]int {
 }
 
 func topN(counts map[string]int, n int) []WordCount {
+	if n < 0 {
+		return []WordCount{}
+	}
 	wordCountArray := make([]WordCount, 0)
 
-	for key, val := range counts{
+	for key, val := range counts {
 		wordCountArray = append(wordCountArray, WordCount{Word: key, Count: val})
 	}
 
-	slices.SortFunc(wordCountArray, func(a , b WordCount) int{
+	slices.SortFunc(wordCountArray, func(a, b WordCount) int {
 		if a.Count != b.Count {
-			return b.Count - a.Count
+			// return b.Count - a.Count
+			return cmp.Compare(b.Count, a.Count)
 		}
 		return strings.Compare(a.Word, b.Word)
 	})
@@ -61,7 +66,7 @@ func topN(counts map[string]int, n int) []WordCount {
 	return wordCountArray[:n]
 }
 
-func format(items []WordCount) string{
+func format(items []WordCount) string {
 	// ans:=""
 	var b strings.Builder
 	for _, val := range items {
@@ -78,19 +83,19 @@ func format(items []WordCount) string{
 
 func main() {
 	if len(os.Args) < 2 {
-        fmt.Println("Usage: go run main.go <filename>")
-        return
-    }
+		fmt.Fprintln(os.Stderr, "Usage: go run . <file>")
+		os.Exit(1)
+	}
 
 	filename := os.Args[1]
 	data, err := os.ReadFile(filename)
 
 	if err != nil {
-        fmt.Println("Error reading file:", err)
-        return
-    }
-	CountWordsMap := countWords(string(data))
-	wordCountArr := topN(CountWordsMap, 6)
-	ans:= format(wordCountArr)
+		fmt.Fprintln(os.Stderr, "Error reading file:", err)
+		os.Exit(1)
+	}
+	countWordsMap := countWords(string(data))
+	wordCountArr := topN(countWordsMap, 5)
+	ans := format(wordCountArr)
 	fmt.Print(ans)
 }

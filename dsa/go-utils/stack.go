@@ -1,34 +1,34 @@
 package goutils
 
 type Stack[T any] struct {
-	stack []T 
+	stack []T
 }
 
 func (s *Stack[T]) Push(item T) {
 	s.stack = append(s.stack, item)
 }
 
-func (s *Stack[T]) Pop() (T, bool){
+func (s *Stack[T]) Pop() (T, bool) {
 	if s.IsEmpty() {
 		var zero T
 		return zero, false
 	}
 
-	top := s.stack[len(s.stack) - 1]
+	top := s.stack[len(s.stack)-1]
 	s.stack = s.stack[:len(s.stack)-1]
 
 	return top, true
 }
 
-func (s *Stack[T]) Peek() (T, bool){
+func (s *Stack[T]) Peek() (T, bool) {
 	if s.IsEmpty() {
 		var zero T
 		return zero, false
 	}
-	return s.stack[len(s.stack) - 1], true
+	return s.stack[len(s.stack)-1], true
 }
 
-func (s *Stack[T]) IsEmpty() bool{
+func (s *Stack[T]) IsEmpty() bool {
 	return len(s.stack) == 0
 }
 
